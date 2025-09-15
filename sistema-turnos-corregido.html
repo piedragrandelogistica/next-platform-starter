@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Turnos de Carga - Piedra Grande</title>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2c3e50, #3498db);
+            color: white;
+            padding: 2rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -50%;
+            width: 200%;
+            height: 100%;
+            background: linear-gradient(45deg, transparent 30%, rgba(255,255,255,0.1) 50%, transparent 70%);
+            animation: shine 3s infinite;
+        }
+
+        @keyframes shine {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .logo {
+            width: 80px;
+            height: 80px;
+            background: white;
+            border-radius: 10px;
+            padding: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .logo img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .nav-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-top: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .nav-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            padding: 0.8rem 1.5rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .nav-btn:hover, .nav-btn.active {
+            background: rgba(255, 255, 255, 0.3);
+            border-color: rgba(255, 255, 255, 0.6);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .content {
+            padding: 2rem;
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-section {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            border-left: 5px solid #3498db;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+
+        .form-section h3 {
+            color: #2c3e50;
+            margin-bottom: 1rem;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 0.8rem;
+            border: 2px solid #e1e8ed;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+            transform: translateY(-1px);
+        }
+
+        .cuit-input, .dni-input {
+            position: relative;
+        }
+
+        .cuit-input input, .dni-input input {
+            font-family: monospace;
+            letter-spacing: 1px;
+        }
+
+        .format-hint {
+            font-size: 0.8rem;
+            color: #666;
+            margin-top: 0.25rem;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            margin-top: 1rem;
+            padding: 1rem;
+            background: #e8f5e8;
+            border-radius: 10px;
+            border: 2px solid #27ae60;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: auto;
+            margin: 0;
+            transform: scale(1.2);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.3);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(52, 152, 219, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #27ae60, #229954);
+            box-shadow: 0 5px 15px rgba(39, 174, 96, 0.3);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            box-shadow: 0 5px 15px rgba(231, 76, 60, 0.3);
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+            box-shadow: 0 5px 15px rgba(243, 156, 18, 0.3);
+        }
+
+        .btn-small {
+            padding: 0.5rem 1rem;
+            font-size: 0.9rem;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 10% auto;
+            padding: 2rem;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 600px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            animation: modalSlide 0.3s ease-out;
+        }
+
+        @keyframes modalSlide {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .close:hover {
+            color: #000;
+        }
+
+        .success-message {
+            background: linear-gradient(135deg, #d4edda, #c3e6cb);
+            border: 2px solid #27ae60;
+            color: #155724;
+            padding: 1rem;
+            border-radius: 10px;
+            margin: 1rem 0;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .alert {
+            padding: 1rem;
+            border-radius: 10px;
+            margin: 1rem 0;
+            border: 2px solid;
+        }
+
+        .alert-info {
+            background: #d1ecf1;
+            border-color: #3498db;
+            color: #0c5460;
+        }
+
+        .alert-warning {
+            background: #fff3cd;
+            border-color: #f39c12;
+            color: #856404;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            border-color: #27ae60;
+            color: #155724;
+        }
+
+        .alert-danger {
+            background: #f8d7da;
+            border-color: #e74c3c;
+            color: #721c24;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #3498db;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8rem;
+            }
+            
+            .nav-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .logo-container {
+                flex-direction: column;
+            }
+
+            .logo {
+                width: 60px;
+                height: 60px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo-container">
+                <div class="logo">
+                    <img src="https://customer-assets.emergentagent.com/job_form-sheet-bridge/artifacts/wzkpjmy3_logo%20Piedra%20Grande.png" alt="Logo Piedra Grande">
+                </div>
+                <div>
+                    <h1>🚛 Sistema de Turnos de Carga</h1>
+                    <p>Piedra Grande - Gestión integral de solicitudes de transporte</p>
+                </div>
+            </div>
+            <div class="nav-buttons">
+                <button class="nav-btn active" onclick="showSection('solicitar')">Solicitar Turno</button>
+                <button class="nav-btn" onclick="showSection('administrar')">Administrar</button>
+                <button class="nav-btn" onclick="showSection('consultar')">Consultar Estado</button>
+                <button class="nav-btn" onclick="showSection('configuracion')">Configuración</button>
+            </div>
+        </div>
+
+        <div class="content">
+            <!-- Sección Solicitar Turno -->
+            <div id="solicitar" class="section active">
+                <form id="turnoForm">
+                    <div class="form-section">
+                        <h3>📋 Información del Turno</h3>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="numeroTurno">Número de Turno</label>
+                                <input type="text" id="numeroTurno" name="numeroTurno" readonly style="background: #e9ecef; font-weight: bold; color: #495057;">
+                            </div>
+                            <div class="form-group">
+                                <label for="fechaActual">Fecha de Solicitud</label>
+                                <input type="text" id="fechaActual" name="fechaActual" readonly style="background: #e9ecef;" value="">
+                            </div>
+                            <div class="form-group">
+                                <label for="fechaCarga">Fecha de Carga *</label>
+                                <input type="date" id="fechaCarga" name="fechaCarga" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h3>🚛 Datos del Transporte</h3>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="razonSocialTransporte">Razón Social del Transporte *</label>
+                                <input type="text" id="razonSocialTransporte" name="razonSocialTransporte" required>
+                            </div>
+                            <div class="form-group cuit-input">
+                                <label for="cuitTransporte">CUIT *</label>
+                                <input type="text" id="cuitTransporte" name="cuitTransporte" placeholder="20123456789" maxlength="11" required>
+                                <div class="format-hint">Ingrese solo números (ej: 20123456789)</div>
+                            </div>
+                            <div class="form-group">
+                                <label for="telefonoTransporte">Teléfono *</label>
+                                <input type="tel" id="telefonoTransporte" name="telefonoTransporte" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="mailTransporte">Email *</label>
+                                <input type="email" id="mailTransporte" name="mailTransporte" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="razonSocialCliente">Razón Social del Cliente *</label>
+                                <input type="text" id="razonSocialCliente" name="razonSocialCliente" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h3>👤 Datos del Conductor</h3>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="nombreChofer">Nombre del Chofer *</label>
+                                <input type="text" id="nombreChofer" name="nombreChofer" required>
+                            </div>
+                            <div class="form-group dni-input">
+                                <label for="dniChofer">DNI *</label>
+                                <input type="text" id="dniChofer" name="dniChofer" placeholder="12345678" maxlength="8" required>
+                                <div class="format-hint">Ingrese solo números (7 u 8 dígitos)</div>
+                            </div>
+                            <div class="form-group">
+                                <label for="telefonoChofer">Teléfono *</label>
+                                <input type="tel" id="telefonoChofer" name="telefonoChofer" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="licenciaConducir">Licencia de Conducir - Fecha de Vigencia *</label>
+                                <input type="date" id="licenciaConducir" name="licenciaConducir" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="artEmpresa">ART - Empresa Prestadora *</label>
+                                <input type="text" id="artEmpresa" name="artEmpresa" placeholder="Ej: La Segunda ART" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="artVigencia">ART - Fecha de Vigencia *</label>
+                                <input type="date" id="artVigencia" name="artVigencia" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h3>🚚 Información del Vehículo</h3>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="patenteCamion">Patente Camión *</label>
+                                <input type="text" id="patenteCamion" name="patenteCamion" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="patenteSemi">Patente Semirremolque</label>
+                                <input type="text" id="patenteSemi" name="patenteSemi">
+                            </div>
+                            <div class="form-group">
+                                <label for="vtv">VTV *</label>
+                                <input type="date" id="vtv" name="vtv" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="seguroEmpresa">Seguro - Empresa Aseguradora *</label>
+                                <input type="text" id="seguroEmpresa" name="seguroEmpresa" placeholder="Ej: Seguros Rivadavia" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="seguroVigencia">Seguro - Fecha de Vigencia *</label>
+                                <input type="date" id="seguroVigencia" name="seguroVigencia" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="tipoCamion">Tipo de Camión *</label>
+                                <input type="text" id="tipoCamion" name="tipoCamion" placeholder="Ej: Furgón, Plataforma, Tolva, etc." required>
+                            </div>
+                            <div class="form-group">
+                                <label for="capacidadMaxima">Capacidad Máxima de Carga (kg) *</label>
+                                <input type="number" id="capacidadMaxima" name="capacidadMaxima" min="0" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="horaLlegada">Hora Estimada de Llegada a Planta *</label>
+                                <input type="time" id="horaLlegada" name="horaLlegada" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-section" style="background: linear-gradient(135deg, #fff3cd, #ffeaa7); border-left: 5px solid #f39c12;">
+                        <h3 style="color: #856404;">⚠️ Información Importante</h3>
+                        <div style="background: rgba(255,255,255,0.8); padding: 1rem; border-radius: 8px; margin-top: 1rem;">
+                            <p style="margin-bottom: 0.8rem; font-weight: 600; color: #856404;">
+                                📝 <strong>Condiciones de Validez del Turno:</strong>
+                            </p>
+                            <p style="margin-bottom: 0.8rem; color: #6c5c00; font-size: 0.95rem;">
+                                • El turno para ser válido requiere la presencia de la unidad en planta a la hora acordada y en condiciones, listo para cargar.
+                            </p>
+                            <p style="margin-bottom: 0.8rem; font-weight: 600; color: #856404;">
+                                🔄 <strong>Modificaciones en el Orden de Carga:</strong>
+                            </p>
+                            <p style="color: #6c5c00; font-size: 0.95rem;">
+                                • La empresa se reserva el derecho a realizar modificaciones en el orden de carga, según: disponibilidad del material, inmediatez de la carga y condiciones climáticas.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h3>✅ Declaraciones y Condiciones</h3>
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="epp" name="epp" required>
+                            <label for="epp">Declaro que el chofer cuenta con los Elementos de Protección Personal (EPP) requeridos *</label>
+                        </div>
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="normas" name="normas" required>
+                            <label for="normas">Acepto las normas y condiciones de carga establecidas *</label>
+                        </div>
+                    </div>
+
+                    <div style="text-align: center; margin-top: 2rem;">
+                        <button type="submit" class="btn" id="submitBtn">🚀 Registrar Solicitud</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Sección Consultar Estado -->
+            <div id="consultar" class="section">
+                <div style="margin-bottom: 2rem;">
+                    <h2 style="color: #2c3e50; margin-bottom: 1rem;">🔍 Consultar Estado de Solicitud</h2>
+                    <div class="form-group" style="max-width: 400px;">
+                        <label for="consultarTurno">Número de Turno</label>
+                        <div style="display: flex; gap: 1rem;">
+                            <input type="text" id="consultarTurno" placeholder="Ingrese número de turno">
+                            <button onclick="consultarEstado()" class="btn">Consultar</button>
+                        </div>
+                    </div>
+                </div>
+                <div id="resultadoConsulta"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Confirmación -->
+    <div id="modalConfirmacion" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <div id="modalContent"></div>
+        </div>
+    </div>
+
+    <script>
+        // Variables globales
+        let solicitudes = [];
+        let numeroTurnoActual = 1001;
+        let configuracion = {
+            numeroInicialTurnos: 1001,
+            horasLimite: 24
+        };
+
+        // Inicialización
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🚀 Inicializando Sistema de Turnos - Piedra Grande...');
+            
+            try {
+                cargarConfiguracion();
+                generarNumeroTurno();
+                cargarSolicitudes();
+                configurarFechas();
+                configurarFormulario();
+                configurarCuitInput();
+                configurarDniInput();
+                setupModal();
+                
+                console.log('✅ Sistema inicializado correctamente');
+            } catch (error) {
+                console.error('❌ Error durante la inicialización:', error);
+                mostrarAlerta('Error durante la inicialización del sistema', 'danger');
+            }
+        });
+
+        function configurarCuitInput() {
+            const cuitInput = document.getElementById('cuitTransporte');
+            if (!cuitInput) return;
+            
+            cuitInput.addEventListener('input', function(e) {
+                e.target.value = e.target.value.replace(/\D/g, '');
+                if (e.target.value.length > 11) {
+                    e.target.value = e.target.value.slice(0, 11);
+                }
+            });
+
+            cuitInput.addEventListener('blur', function(e) {
+                const cuit = e.target.value;
+                if (cuit.length > 0 && cuit.length !== 11) {
+                    mostrarAlerta('El CUIT debe tener exactamente 11 dígitos', 'warning');
+                    e.target.focus();
+                }
+            });
+        }
+
+        function configurarDniInput() {
+            const dniInput = document.getElementById('dniChofer');
+            if (!dniInput) return;
+            
+            dniInput.addEventListener('input', function(e) {
+                e.target.value = e.target.value.replace(/\D/g, '');
+                if (e.target.value.length > 8) {
+                    e.target.value = e.target.value.slice(0, 8);
+                }
+            });
+
+            dniInput.addEventListener('blur', function(e) {
+                const dni = e.target.value;
+                if (dni.length > 0 && (dni.length < 7 || dni.length > 8)) {
+                    mostrarAlerta('El DNI debe tener entre 7 y 8 dígitos', 'warning');
+                    e.target.focus();
+                }
+            });
+        }
+
+        function showSection(sectionId) {
+            try {
+                console.log(`🔄 Cambiando a sección: ${sectionId}`);
+                
+                const sections = document.querySelectorAll('.section');
+                sections.forEach(section => section.classList.remove('active'));
+                
+                const buttons = document.querySelectorAll('.nav-btn');
+                buttons.forEach(btn => btn.classList.remove('active'));
+                
+                const targetSection = document.getElementById(sectionId);
+                if (targetSection) {
+                    targetSection.classList.add('active');
+                }
+                
+                if (event && event.target) {
+                    event.target.classList.add('active');
+                }
+                
+            } catch (error) {
+                console.error('❌ Error al cambiar sección:', error);
+                mostrarAlerta('Error al cambiar de sección', 'warning');
+            }
+        }
+
+        function generarNumeroTurno() {
+            try {
+                numeroTurnoActual = configuracion.numeroInicialTurnos + solicitudes.length;
+                const numeroInput = document.getElementById('numeroTurno');
+                if (numeroInput) {
+                    numeroInput.value = numeroTurnoActual;
+                }
+                console.log(`📝 Número de turno generado: ${numeroTurnoActual}`);
+            } catch (error) {
+                console.error('❌ Error al generar número de turno:', error);
+            }
+        }
+
+        function configurarFechas() {
+            try {
+                const hoy = new Date();
+                const fechaFormateada = hoy.toLocaleDateString('es-AR');
+                const fechaActualInput = document.getElementById('fechaActual');
+                if (fechaActualInput) {
+                    fechaActualInput.value = fechaFormateada;
+                }
+                
+                const manana = new Date(hoy);
+                manana.setDate(hoy.getDate() + 1);
+                const fechaMinima = manana.toISOString().split('T')[0];
+                const fechaCargaInput = document.getElementById('fechaCarga');
+                if (fechaCargaInput) {
+                    fechaCargaInput.min = fechaMinima;
+                }
+                
+                console.log('📅 Fechas configuradas correctamente');
+            } catch (error) {
+                console.error('❌ Error al configurar fechas:', error);
+            }
+        }
+
+        function configurarFormulario() {
+            try {
+                const form = document.getElementById('turnoForm');
+                if (!form) {
+                    console.error('❌ Formulario no encontrado');
+                    return;
+                }
+                
+                form.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    console.log('📝 Formulario enviado - procesando...');
+                    procesarSolicitud();
+                });
+                
+                console.log('📋 Formulario configurado correctamente');
+            } catch (error) {
+                console.error('❌ Error al configurar formulario:', error);
+            }
+        }
+
+        function procesarSolicitud() {
+            const submitBtn = document.getElementById('submitBtn');
+            const originalText = submitBtn.innerHTML;
+            
+            try {
+                console.log('🚀 Procesando solicitud...');
+                
+                submitBtn.innerHTML = '<span class="loading"></span>Procesando...';
+                submitBtn.disabled = true;
+                
+                if (!validarFormulario()) {
+                    throw new Error('Formulario inválido');
+                }
+                
+                const solicitud = crearObjetoSolicitud();
+                guardarSolicitud(solicitud);
+                mostrarConfirmacion(solicitud);
+                limpiarFormulario();
+                generarNumeroTurno();
+                
+                console.log('✅ Solicitud procesada correctamente');
+                
+            } catch (error) {
+                console.error('❌ Error al procesar solicitud:', error);
+                mostrarAlerta(error.message || 'Error al procesar la solicitud', 'danger');
+            } finally {
+                submitBtn.innerHTML = originalText;
+                submitBtn.disabled = false;
+            }
+        }
+
+        function validarFormulario() {
+            try {
+                const form = document.getElementById('turnoForm');
+                const requiredFields = form.querySelectorAll('[required]');
+                
+                for (let field of requiredFields) {
+                    if (!field.value.trim()) {
+                        const label = field.previousElementSibling;
+                        const fieldName = label ? label.textContent.replace('*', '').trim() : 'Campo requerido';
+                        field.focus();
+                        mostrarAlerta(`El campo "${fieldName}" es obligatorio`, 'warning');
+                        return false;
+                    }
+                }
+                
+                const fechaCarga = new Date(document.getElementById('fechaCarga').value);
+                const hoy = new Date();
+                hoy.setHours(0, 0, 0, 0);
+                
+                if (fechaCarga <= hoy) {
+                    mostrarAlerta('La fecha de carga debe ser posterior a hoy', 'warning');
+                    return false;
+                }
+                
+                const cuit = document.getElementById('cuitTransporte').value;
+                if (cuit && !validarCUIT(cuit)) {
+                    mostrarAlerta('El CUIT debe tener exactamente 11 dígitos numéricos', 'warning');
+                    return false;
+                }
+                
+                const dni = document.getElementById('dniChofer').value;
+                if (dni && !validarDNI(dni)) {
+                    mostrarAlerta('El DNI debe tener entre 7 y 8 dígitos numéricos', 'warning');
+                    return false;
+                }
+                
+                return true;
+                
+            } catch (error) {
+                console.error('❌ Error en validación:', error);
+                return false;
+            }
+        }
+
+        function validarCUIT(cuit) {
+            const regex = /^\d{11}$/;
+            return regex.test(cuit);
+        }
+
+        function validarDNI(dni) {
+            const regex = /^\d{7,8}$/;
+            return regex.test(dni);
+        }
+
+        function formatearCUIT(cuit) {
+            if (cuit && cuit.length === 11) {
+                return `${cuit.slice(0,2)}-${cuit.slice(2,10)}-${cuit.slice(10)}`;
+            }
+            return cuit;
+        }
+
+        function crearObjetoSolicitud() {
+            const form = document.getElementById('turnoForm');
+            const formData = new FormData(form);
+            
+            const solicitud = {
+                id: Date.now().toString(),
+                numeroTurno: numeroTurnoActual,
+                fechaSolicitud: new Date().toISOString(),
+                estado: 'pendiente',
+                timestamp: new Date().toLocaleString('es-AR')
+            };
+            
+            for (let [key, value] of formData.entries()) {
+                if (key !== 'numeroTurno' && key !== 'fechaActual') {
+                    solicitud[key] = value;
+                }
+            }
+            
+            return solicitud;
+        }
+
+        function guardarSolicitud(solicitud) {
+            try {
+                solicitudes.push(solicitud);
+                localStorage.setItem('solicitudes', JSON.stringify(solicitudes));
+                console.log('💾 Solicitud guardada correctamente');
+            } catch (error) {
+                console.error('❌ Error al guardar solicitud:', error);
+                throw error;
+            }
+        }
+
+        function mostrarConfirmacion(solicitud) {
+            const modalContent = document.getElementById('modalContent');
+            modalContent.innerHTML = `
+                <div class="success-message">
+                    <h3>🎉 ¡Solicitud Registrada Exitosamente!</h3>
+                    <div style="margin: 1.5rem 0;">
+                        <div style="background: linear-gradient(135deg, #f39c12, #e67e22); color: white; padding: 0.5rem 1rem; border-radius: 25px; font-weight: bold; font-size: 1.1rem; display: inline-block;">
+                            Turno #${solicitud.numeroTurno}
+                        </div>
+                    </div>
+                    <div style="text-align: left; background: rgba(255,255,255,0.7); padding: 1rem; border-radius: 8px; margin: 1rem 0;">
+                        <p><strong>Fecha de Carga:</strong> ${new Date(solicitud.fechaCarga).toLocaleDateString('es-AR')}</p>
+                        <p><strong>Transporte:</strong> ${solicitud.razonSocialTransporte}</p>
+                        <p><strong>CUIT:</strong> ${formatearCUIT(solicitud.cuitTransporte)}</p>
+                        <p><strong>Chofer:</strong> ${solicitud.nombreChofer}</p>
+                        <p><strong>Patente:</strong> ${solicitud.patenteCamion}</p>
+                    </div>
+                    <p style="font-size: 0.9rem; color: #666;">
+                        Su solicitud ha sido registrada en Piedra Grande y está pendiente de aprobación.
+                    </p>
+                </div>
+            `;
+            
+            document.getElementById('modalConfirmacion').style.display = 'block';
+        }
+
+        function limpiarFormulario() {
+            try {
+                const form = document.getElementById('turnoForm');
+                const inputs = form.querySelectorAll('input:not([readonly]), select, textarea');
+                
+                inputs.forEach(input => {
+                    if (input.type === 'checkbox') {
+                        input.checked = false;
+                    } else {
+                        input.value = '';
+                    }
+                });
+                
+                configurarFechas();
+                console.log('🧹 Formulario limpiado');
+                
+            } catch (error) {
+                console.error('❌ Error al limpiar formulario:', error);
+            }
+        }
+
+        function cargarConfiguracion() {
+            try {
+                const configGuardada = localStorage.getItem('configuracion');
+                if (configGuardada) {
+                    configuracion = JSON.parse(configGuardada);
+                }
+                console.log('⚙️ Configuración cargada');
+            } catch (error) {
+                console.error('❌ Error al cargar configuración:', error);
+            }
+        }
+
+        function cargarSolicitudes() {
+            try {
+                const solicitudesGuardadas = localStorage.getItem('solicitudes');
+                if (solicitudesGuardadas) {
+                    solicitudes = JSON.parse(solicitudesGuardadas);
+                }
+                console.log(`📋 ${solicitudes.length} solicitudes cargadas`);
+            } catch (error) {
+                console.error('❌ Error al cargar solicitudes:', error);
+                solicitudes = [];
+            }
+        }
+
+        function consultarEstado() {
+            try {
+                const numeroTurno = document.getElementById('consultarTurno').value.trim();
+                const container = document.getElementById('resultadoConsulta');
+                
+                if (!numeroTurno) {
+                    mostrarAlerta('Ingrese un número de turno', 'warning');
+                    return;
+                }
+                
+                const solicitud = solicitudes.find(s => s.numeroTurno.toString() === numeroTurno);
+                
+                if (!solicitud) {
+                    container.innerHTML = `
+                        <div class="alert alert-warning">
+                            <h4>❌ Turno no encontrado</h4>
+                            <p>No se encontró ningún turno con el número <strong>${numeroTurno}</strong></p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                container.innerHTML = `
+                    <div style="background: white; border-radius: 15px; padding: 1.5rem; box-shadow: 0 8px 25px rgba(0,0,0,0.1); border-left: 5px solid #f39c12;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; padding-bottom: 1rem; border-bottom: 2px solid #ecf0f1;">
+                            <div style="background: linear-gradient(135deg, #f39c12, #e67e22); color: white; padding: 0.5rem 1rem; border-radius: 25px; font-weight: bold; font-size: 1.1rem;">
+                                Turno #${solicitud.numeroTurno}
+                            </div>
+                            <div style="padding: 0.5rem 1rem; border-radius: 25px; font-weight: bold; color: white; text-transform: uppercase; font-size: 0.8rem; background: ${solicitud.estado === 'pendiente' ? '#f39c12' : solicitud.estado === 'aprobado' ? '#27ae60' : '#e74c3c'};">
+                                ${solicitud.estado.toUpperCase()}
+                            </div>
+                        </div>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem;">
+                            <div style="padding: 0.5rem; background: #f8f9fa; border-radius: 8px;">
+                                <div style="font-weight: bold; color: #2c3e50; font-size: 0.8rem; text-transform: uppercase;">Fecha de Solicitud</div>
+                                <div style="color: #34495e; margin-top: 0.2rem;">${new Date(solicitud.fechaSolicitud).toLocaleDateString('es-AR')}</div>
+                            </div>
+                            <div style="padding: 0.5rem; background: #f8f9fa; border-radius: 8px;">
+                                <div style="font-weight: bold; color: #2c3e50; font-size: 0.8rem; text-transform: uppercase;">Fecha de Carga</div>
+                                <div style="color: #34495e; margin-top: 0.2rem;">${new Date(solicitud.fechaCarga).toLocaleDateString('es-AR')}</div>
+                            </div>
+                            <div style="padding: 0.5rem; background: #f8f9fa; border-radius: 8px;">
+                                <div style="font-weight: bold; color: #2c3e50; font-size: 0.8rem; text-transform: uppercase;">Transporte</div>
+                                <div style="color: #34495e; margin-top: 0.2rem;">${solicitud.razonSocialTransporte}</div>
+                            </div>
+                            <div style="padding: 0.5rem; background: #f8f9fa; border-radius: 8px;">
+                                <div style="font-weight: bold; color: #2c3e50; font-size: 0.8rem; text-transform: uppercase;">CUIT</div>
+                                <div style="color: #34495e; margin-top: 0.2rem;">${formatearCUIT(solicitud.cuitTransporte)}</div>
+                            </div>
+                            <div style="padding: 0.5rem; background: #f8f9fa; border-radius: 8px;">
+                                <div style="font-weight: bold; color: #2c3e50; font-size: 0.8rem; text-transform: uppercase;">Chofer</div>
+                                <div style="color: #34495e; margin-top: 0.2rem;">${solicitud.nombreChofer}</div>
+                            </div>
+                            <div style="padding: 0.5rem; background: #f8f9fa; border-radius: 8px;">
+                                <div style="font-weight: bold; color: #2c3e50; font-size: 0.8rem; text-transform: uppercase;">Patente Camión</div>
+                                <div style="color: #34495e; margin-top: 0.2rem;">${solicitud.patenteCamion}</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+            } catch (error) {
+                console.error('❌ Error al consultar estado:', error);
+                mostrarAlerta('Error al consultar el estado', 'danger');
+            }
+        }
+
+        function setupModal() {
+            const modal = document.getElementById('modalConfirmacion');
+            const span = document.getElementsByClassName('close')[0];
+            
+            if (span) {
+                span.onclick = function() {
+                    modal.style.display = 'none';
+                }
+            }
+            
+            window.onclick = function(event) {
+                if (event.target == modal) {
+                    modal.style.display = 'none';
+                }
+            }
+        }
+
+        function mostrarAlerta(mensaje, tipo) {
+            const alerta = document.createElement('div');
+            alerta.className = `alert alert-${tipo}`;
+            alerta.innerHTML = `
+                <strong>${tipo === 'success' ? '✅' : tipo === 'warning' ? '⚠️' : tipo === 'danger' ? '❌' : 'ℹ️'}</strong>
+                ${mensaje}
+            `;
+            
+            const content = document.querySelector('.content');
+            if (content) {
+                content.insertBefore(alerta, content.firstChild);
+                
+                setTimeout(() => {
+                    if (alerta.parentNode) {
+                        alerta.remove();
+                    }
+                }, 5000);
+            }
+        }
+    </script>
+</body>
+</html>
