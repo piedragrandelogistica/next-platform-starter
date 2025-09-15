@@ -1158,6 +1158,13 @@
                     return false;
                 }
                 
+                // Validar DNI (solo números, 7 u 8 dígitos)
+                const dni = document.getElementById('dniChofer').value;
+                if (dni && !validarDNI(dni)) {
+                    mostrarAlerta('El DNI debe tener entre 7 y 8 dígitos numéricos', 'warning');
+                    return false;
+                }
+                
                 return true;
                 
             } catch (error) {
