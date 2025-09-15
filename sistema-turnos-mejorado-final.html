@@ -630,9 +630,10 @@
                                 <label for="nombreChofer">Nombre del Chofer *</label>
                                 <input type="text" id="nombreChofer" name="nombreChofer" required>
                             </div>
-                            <div class="form-group">
+                            <div class="form-group dni-input">
                                 <label for="dniChofer">DNI *</label>
-                                <input type="text" id="dniChofer" name="dniChofer" pattern="\\d{7,8}" required>
+                                <input type="text" id="dniChofer" name="dniChofer" placeholder="12345678" maxlength="8" required>
+                                <div class="cuit-format-hint">Ingrese solo números (7 u 8 dígitos)</div>
                             </div>
                             <div class="form-group">
                                 <label for="telefonoChofer">Teléfono *</label>
