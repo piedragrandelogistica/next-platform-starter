@@ -925,6 +925,30 @@
             });
         }
 
+        function configurarDniInput() {
+            const dniInput = document.getElementById('dniChofer');
+            
+            // Permitir solo números
+            dniInput.addEventListener('input', function(e) {
+                // Remover cualquier carácter que no sea número
+                e.target.value = e.target.value.replace(/\D/g, '');
+                
+                // Limitar a 8 dígitos
+                if (e.target.value.length > 8) {
+                    e.target.value = e.target.value.slice(0, 8);
+                }
+            });
+
+            // Validación específica para DNI argentino
+            dniInput.addEventListener('blur', function(e) {
+                const dni = e.target.value;
+                if (dni.length > 0 && (dni.length < 7 || dni.length > 8)) {
+                    mostrarAlerta('El DNI debe tener entre 7 y 8 dígitos', 'warning');
+                    e.target.focus();
+                }
+            });
+        }
+
         function configurarLogin() {
             const loginForm = document.getElementById('loginForm');
             loginForm.addEventListener('submit', function(e) {
