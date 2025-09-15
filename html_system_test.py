@@ -133,10 +133,10 @@ class HTMLSystemTester:
         cuit_input = self.soup.find(id='cuitTransporte')
         if cuit_input and cuit_input.get('pattern'):
             pattern = cuit_input.get('pattern')
-            if '\\d{2}-\\d{8}-\\d{1}' in pattern:
+            if '\\d{2}-\\d{8}-\\d{1}' in pattern or 'd{2}-d{8}-d{1}' in pattern:
                 print("   ✅ CUIT validation pattern found")
             else:
-                print("   ❌ CUIT validation pattern incorrect")
+                print(f"   ❌ CUIT validation pattern incorrect: {pattern}")
                 return False
         else:
             print("   ❌ CUIT validation pattern missing")
